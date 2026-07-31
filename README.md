@@ -57,6 +57,34 @@ The live commands intentionally require `--apply`. Dry-run is always the
 default. Use `--device /dev/hidrawN` if automatic discovery is ambiguous, and
 optionally pin a known unit with `--serial SERIAL`.
 
+## Run as a system service
+
+The optional installer copies only the three required project files into
+`/usr/local/lib/ryuo-oled-linux`, installs a hardened systemd unit, and creates
+`/etc/default/ryuo-oled`. It does not enable or start anything automatically:
+
+```sh
+sudo ./install-service.sh
+sudo systemctl enable --now ryuo-oled.service
+systemctl status ryuo-oled.service
+journalctl -u ryuo-oled.service
+```
+
+Additional dashboard arguments can be placed in `RYUO_OPTIONS` inside
+`/etc/default/ryuo-oled`. The service runs as root because access to `hidraw`
+is distribution-specific; it uses systemd hardening and writes only volatile
+display reports. A dedicated udev rule and unprivileged service account can be
+added later.
+
+To remove the service and its deployed copy:
+
+```sh
+sudo systemctl disable --now ryuo-oled.service
+sudo rm /etc/systemd/system/ryuo-oled.service /etc/default/ryuo-oled
+sudo rm -r /usr/local/lib/ryuo-oled-linux
+sudo systemctl daemon-reload
+```
+
 ## Dashboard configuration
 
 Edit the `PAGES` tuple in `dashboard.py` to change order or timing. The fan
