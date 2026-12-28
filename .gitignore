@@ -9,3 +9,5 @@ downloads/
 extracted/
 reports/
 .venv/
+
+.idea/
