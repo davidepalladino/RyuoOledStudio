@@ -1,4 +1,4 @@
-# ryuo-oled-studio
+# RyuoOledStudio
 
 Choose which sensor values to show on the OLED of a first-generation ASUS ROG Ryuo
 (USB ID `0b05:1887`) on Linux, with a graphical editor and a background service that
@@ -55,7 +55,7 @@ Use only one of these methods. Nothing is started until you turn it on in the ed
 ### Debian 13, Ubuntu 24.04 or newer
 
 Download the `.deb` from the
-[latest release](https://github.com/davidepalladino/ryuo-oled-studio/releases/latest), then:
+[latest release](https://github.com/davidepalladino/RyuoOledStudio/releases/latest), then:
 
 ```sh
 sudo apt install ./ryuo-oled-studio_*_all.deb
@@ -64,7 +64,7 @@ sudo apt install ./ryuo-oled-studio_*_all.deb
 ### Arch Linux
 
 Download the `.pkg.tar.zst` from the
-[latest release](https://github.com/davidepalladino/ryuo-oled-studio/releases/latest), then:
+[latest release](https://github.com/davidepalladino/RyuoOledStudio/releases/latest), then:
 
 ```sh
 sudo pacman -U ryuo-oled-studio-*-any.pkg.tar.zst

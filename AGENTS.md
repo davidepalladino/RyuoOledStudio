@@ -1,4 +1,4 @@
-# ryuo-oled-studio
+# RyuoOledStudio
 
 Shows sensor values on the OLED of a first-generation ASUS ROG Ryuo (`0b05:1887`).
 Based on https://github.com/Eurobertics/ryuo-oled-linux (no remote configured for it); our

@@ -4,7 +4,7 @@ pkgver=0.0.0
 pkgrel=1
 pkgdesc='Sensor pages for the OLED of the first-generation ASUS ROG Ryuo'
 arch=('any')
-url='https://github.com/davidepalladino/ryuo-oled-studio'
+url='https://github.com/davidepalladino/RyuoOledStudio'
 license=('MIT')
 depends=('gtk4>=1:4.12' 'polkit' 'python' 'python-cairo' 'python-gobject' 'systemd')
 optdepends=('nvidia-utils: NVIDIA GPU sensors')
