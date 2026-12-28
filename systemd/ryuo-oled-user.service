@@ -2,7 +2,7 @@
 Description=ROG Ryuo OLED pages (user service)
 
 [Service]
-ExecStart=/usr/bin/python3 "@DIR@/daemon.py"
+ExecStart=/usr/bin/python3 /opt/ryuo-oled-studio/daemon.py
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes

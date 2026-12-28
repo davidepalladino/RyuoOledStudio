@@ -10,8 +10,8 @@ work is on branch `main`.
 PYTHONPATH=. python3 -m unittest discover -s tests   # no hardware or display needed
 python3 daemon.py --dry-run --once         # one rotation, never opens the display
 python3 gui.py                             # editor
-./install-user.sh                          # menu entry + user service, no root
-systemctl --user restart ryuo-oled-user    # after changing daemon-side code
+sudo ./install.sh                          # install or update /opt, restart the service
+DESTDIR=/some/empty/dir ./install.sh       # try the installer without root
 journalctl --user -u ryuo-oled-user -f
 ```
 
@@ -33,9 +33,10 @@ journalctl --user -u ryuo-oled-user -f
 - Read `LEGAL.md` before adding protocol details. No ASUS binaries or assets.
 - One writer at a time: the original project's root `ryuo-oled.service`, if installed, must not
   run together with `ryuo-oled-user.service`. The daemon waits while the root one is active.
-- No root. Device access comes from a udev `uaccess` rule (shipped by OpenRGB).
+- No root at runtime; only `install.sh` and `uninstall.sh` need it. Device access comes from a udev `uaccess` rule (shipped by OpenRGB).
 - Python standard library plus PyGObject/GTK 4 only; no libadwaita.
 - Sensor ids are saved in users' files: keep them stable, never use `hwmonN` or `nvmeN` numbers.
 - `nvidia-smi` is slow: never read sensors on the GTK thread.
 - Everything is in English: interface, messages, code, comments and docs.
-- The installed service and menu entry run from this folder: rerun `install-user.sh` if it moves.
+- The installed copy is `/opt/ryuo-oled-studio`: changes here have no effect until `install.sh`
+  runs again. Add new program files to its list.

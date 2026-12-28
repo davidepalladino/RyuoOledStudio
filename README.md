@@ -40,18 +40,21 @@ temperature from the sensor list. Unavailable sensors show `N/A`.
 
 ## Install
 
-From this folder, as your normal user:
+From this folder:
 
 ```sh
-./install-user.sh
+sudo ./install.sh
 ```
 
-This adds the menu entry and the user service, but starts nothing. Both run from this
-folder: if you move it, run the script again.
+It copies the program to `/opt/ryuo-oled-studio` and adds the menu entry, the user service and
+the `ryuo-oled-studio` command. Root is needed only to install: the program runs as your
+normal user. Nothing is started until you turn it on.
+
+To update, run `sudo ./install.sh` again from the new version.
 
 ## Use
 
-1. Open **Ryuo OLED** from the application menu, or run `python3 gui.py`.
+1. Open **Ryuo OLED** from the application menu, or run `ryuo-oled-studio`.
 2. Choose the pages and press **Save and apply**.
 3. Turn on **Show on the display**.
 
@@ -84,7 +87,11 @@ gui.py --saves--> config.json --read by--> daemon.py --> ryuo_oled.py --> displa
 | `sensors.py` | Finds and reads the sensors |
 | `config.py` | Validates and saves `~/.config/ryuo-oled/config.json` |
 | `ryuo_oled.py` | Display protocol and device check |
-| `systemd/`, `*.desktop` | Templates installed by `install-user.sh` |
+| `systemd/`, `*.desktop` | User service and menu entry |
+| `install.sh`, `uninstall.sh` | Install to and remove from `/opt` |
+
+To try changes without installing, run `python3 gui.py` from this folder. The switch still
+controls the installed service.
 
 Run the tests, which need no cooler:
 
@@ -101,12 +108,11 @@ PYTHONPATH=. python3 -m unittest discover -s tests
 ## Remove
 
 ```sh
-systemctl --user disable --now ryuo-oled-user.service
-rm ~/.config/systemd/user/ryuo-oled-user.service
-rm ~/.local/share/applications/io.github.ryuo_oled.Gui.desktop
-systemctl --user daemon-reload
-rm -r ~/.config/ryuo-oled   # your saved pages
+sudo ./uninstall.sh
+rm -r ~/.config/ryuo-oled   # optional: your saved pages
 ```
+
+Other users who turned the service on should turn it off in the editor first.
 
 ## Credits and license
 

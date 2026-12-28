@@ -3,7 +3,7 @@
 Type=Application
 Name=Ryuo OLED
 Comment=Choose what to show on the ROG Ryuo display
-Exec=/usr/bin/python3 "@DIR@/gui.py"
+Exec=/usr/bin/python3 /opt/ryuo-oled-studio/gui.py
 Icon=preferences-desktop-display
 Categories=Settings;HardwareSettings;
 StartupWMClass=io.github.ryuo_oled.Gui
