@@ -10,6 +10,16 @@ animations, alter the firmware, or change the image stored in the cooler.
 > This is an independent, unofficial project, not affiliated with or endorsed by ASUS.
 > ASUS and ROG are trademarks of their respective owner.
 
+## Screenshots
+
+Predefined pages, light theme:
+
+![Editor with the predefined pages in the light theme](docs/editor-light.png)
+
+Custom pages, labels and durations, dark theme:
+
+![Editor with custom pages in the dark theme](docs/editor-dark.png)
+
 ## Features
 
 - Enable, reorder, add and remove pages
@@ -74,31 +84,6 @@ python3 daemon.py --dry-run --once         # one rotation, without touching the 
 
 If the display is unplugged or not accessible, the service retries every 5 seconds.
 
-## How it works
-
-```text
-gui.py --saves--> config.json --read by--> daemon.py --> ryuo_oled.py --> display
-```
-
-| File | Purpose |
-|---|---|
-| `gui.py` | Editor; never writes to the display |
-| `daemon.py` | Service that rotates the pages |
-| `sensors.py` | Finds and reads the sensors |
-| `config.py` | Validates and saves `~/.config/ryuo-oled/config.json` |
-| `ryuo_oled.py` | Display protocol and device check |
-| `systemd/`, `*.desktop` | User service and menu entry |
-| `install.sh`, `uninstall.sh` | Install to and remove from `/opt` |
-
-To try changes without installing, run `python3 gui.py` from this folder. The switch still
-controls the installed service.
-
-Run the tests, which need no cooler:
-
-```sh
-PYTHONPATH=. python3 -m unittest discover -s tests
-```
-
 ## Safety
 
 - Only the four volatile text reports described in [PROTOCOL.md](PROTOCOL.md) are sent.
@@ -113,6 +98,67 @@ rm -r ~/.config/ryuo-oled   # optional: your saved pages
 ```
 
 Other users who turned the service on should turn it off in the editor first.
+
+## Developer
+
+### Flow
+
+```text
+ gui.py  --saves-->  config.json  --read by-->  daemon.py  -->  ryuo_oled.py  -->  display
+(editor)                                        (service)      (USB messages)
+    ^                                               ^
+    +----------------- sensors.py ------------------+
+                    (sensor values)
+```
+
+The editor and the service are separate programs that communicate only through the
+configuration file.
+
+1. **Editing:** `gui.py` asks `sensors.py` which sensors exist and loads the saved pages. On
+   save, `config.py` validates them and replaces `~/.config/ryuo-oled/config.json` atomically.
+   The editor never writes to the display; its switch enables or disables the service.
+2. **Service start:** systemd starts `daemon.py` at login. A lock allows only one instance, and
+   it waits while the root service of the original project is active.
+3. **Rotation:** for each enabled page, `daemon.py` reads the sensor, shows the label and value,
+   and waits for the page duration. About once per second it reads the sensor again, and updates
+   the display only if the value changed.
+4. **Reload:** at the same rate it checks whether `config.json` changed. If so, it starts again
+   from the first page with the new settings, without a restart.
+5. **Output:** `ryuo_oled.py` checks the USB ID and builds four reports: mode, page type, label
+   and value. Updating a value sends only the last one. See [PROTOCOL.md](PROTOCOL.md).
+
+When something fails:
+
+| Problem | Result |
+|---|---|
+| Sensor missing or unreadable | The page shows `N/A` |
+| Display unplugged or not accessible | The service retries every 5 seconds |
+| Invalid configuration while running | The service keeps the last valid pages |
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `gui.py` | GTK 4 editor |
+| `daemon.py` | Service that rotates the pages |
+| `sensors.py` | Finds and reads the sensors; add new ones in `discover()` |
+| `config.py` | Validates, loads and saves the pages |
+| `ryuo_oled.py` | Display protocol and device check |
+| `systemd/`, `*.desktop` | User service and menu entry |
+| `install.sh`, `uninstall.sh` | Install to and remove from `/opt` |
+| `tests/` | Tests; no cooler needed |
+
+### Working on the code
+
+```sh
+python3 gui.py                                       # editor, without installing
+python3 daemon.py --dry-run --once                   # one rotation, display untouched
+PYTHONPATH=. python3 -m unittest discover -s tests   # tests
+sudo ./install.sh                                    # apply the changes to /opt
+```
+
+The editor started from this folder uses your real saved pages, and its switch controls the
+installed service.
 
 ## Credits and license
 
