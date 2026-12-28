@@ -33,10 +33,16 @@ journalctl --user -u ryuo-oled-user -f
 - Read `LEGAL.md` before adding protocol details. No ASUS binaries or assets.
 - One writer at a time: the original project's root `ryuo-oled.service`, if installed, must not
   run together with `ryuo-oled-user.service`. The daemon waits while the root one is active.
-- No root at runtime; only `install.sh` and `uninstall.sh` need it. Device access comes from a udev `uaccess` rule (shipped by OpenRGB).
+- No root at runtime; only `install.sh` and `uninstall.sh` need it. Device access
+  comes from the `uaccess` rule in `udev/`.
 - Python standard library plus PyGObject/GTK 4 only; no libadwaita.
 - Sensor ids are saved in users' files: keep them stable, never use `hwmonN` or `nvmeN` numbers.
 - `nvidia-smi` is slow: never read sensors on the GTK thread.
 - Everything is in English: interface, messages, code, comments and docs.
 - The installed copy is `/opt/ryuo-oled-studio`: changes here have no effect until `install.sh`
-  runs again. Add new program files to its list.
+  runs again.
+- Add new program files to both `install.sh` and `packaging/stage.sh`. Packages use `/usr` paths,
+  never `/opt`, `/usr/local` or `/etc`.
+- New runtime dependencies go in `packaging/build-deb.sh`, `packaging/arch/PKGBUILD` and README.
+- Releases come from tags `vX.Y.Z` through `.github/workflows/build.yml`. Do not tag or push
+  unless asked.

@@ -11,3 +11,4 @@ reports/
 .venv/
 
 .idea/
+dist/

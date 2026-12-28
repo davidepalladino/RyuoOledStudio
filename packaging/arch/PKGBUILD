@@ -1,0 +1,24 @@
+# pkgver and sha256sums are filled in by packaging/build-arch.sh.
+pkgname=ryuo-oled-studio
+pkgver=0.0.0
+pkgrel=1
+pkgdesc='Sensor pages for the OLED of the first-generation ASUS ROG Ryuo'
+arch=('any')
+url='https://github.com/davidepalladino/ryuo-oled-studio'
+license=('MIT')
+depends=('gtk4>=1:4.12' 'polkit' 'python' 'python-cairo' 'python-gobject' 'systemd')
+optdepends=('nvidia-utils: NVIDIA GPU sensors')
+install=$pkgname.install
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+check() {
+  cd "$pkgname-$pkgver"
+  PYTHONPATH=. python -B -m unittest discover -s tests
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  packaging/stage.sh "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

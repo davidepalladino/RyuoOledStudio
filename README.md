@@ -42,25 +42,45 @@ temperature from the sensor list. Unavailable sensors show `N/A`.
 ## Requirements
 
 - Linux with systemd and Python 3.11 or newer
-- GTK 4.12 or newer and PyGObject (`gtk4` and `python-gobject` on Arch and Manjaro)
+- GTK 4.12 or newer, PyGObject and its Cairo bindings (the packages install them)
 - First-generation ROG Ryuo; check with `lsusb -d 0b05:1887`
-- Access to the device as a normal user, through a udev `uaccess` rule. The OpenRGB package
-  includes one for this cooler.
 - Optional: `nvidia-smi` and XMRig for their pages
+
+Access to the display as a normal user comes from the included udev rule.
 
 ## Install
 
-From this folder:
+Use only one of these methods. Nothing is started until you turn it on in the editor.
+
+### Debian 13, Ubuntu 24.04 or newer
+
+Download the `.deb` from the
+[latest release](https://github.com/davidepalladino/ryuo-oled-studio/releases/latest), then:
+
+```sh
+sudo apt install ./ryuo-oled-studio_*_all.deb
+```
+
+### Arch Linux
+
+Download the `.pkg.tar.zst` from the
+[latest release](https://github.com/davidepalladino/ryuo-oled-studio/releases/latest), then:
+
+```sh
+sudo pacman -U ryuo-oled-studio-*-any.pkg.tar.zst
+```
+
+### From source
+
+Install the requirements (`gtk4 python-gobject python-cairo` on Arch, or
+`gir1.2-gtk-4.0 python3-gi python3-gi-cairo` on Debian), then from this folder:
 
 ```sh
 sudo ./install.sh
 ```
 
-It copies the program to `/opt/ryuo-oled-studio` and adds the menu entry, the user service and
-the `ryuo-oled-studio` command. Root is needed only to install: the program runs as your
-normal user. Nothing is started until you turn it on.
-
-To update, run `sudo ./install.sh` again from the new version.
+This copies the program to `/opt/ryuo-oled-studio`. Run it again to update. Before switching to
+a package, run `sudo ./uninstall.sh`: files from this method take priority over the package.
 
 ## Use
 
@@ -92,12 +112,15 @@ If the display is unplugged or not accessible, the service retries every 5 secon
 
 ## Remove
 
+Turn off **Show on the display** in the editor, then use the command for your install method:
+
 ```sh
-sudo ./uninstall.sh
-rm -r ~/.config/ryuo-oled   # optional: your saved pages
+sudo apt remove ryuo-oled-studio      # Debian, Ubuntu
+sudo pacman -R ryuo-oled-studio       # Arch, Manjaro
+sudo ./uninstall.sh                   # from source
 ```
 
-Other users who turned the service on should turn it off in the editor first.
+Your saved pages stay in `~/.config/ryuo-oled`; delete that folder if you do not need them.
 
 ## Developer
 
@@ -145,7 +168,10 @@ When something fails:
 | `config.py` | Validates, loads and saves the pages |
 | `ryuo_oled.py` | Display protocol and device check |
 | `systemd/`, `*.desktop` | User service and menu entry |
+| `udev/` | Rule that gives the logged-in user access to the display |
 | `install.sh`, `uninstall.sh` | Install to and remove from `/opt` |
+| `packaging/` | Debian and Arch packages |
+| `.github/workflows/build.yml` | Tests, packages and releases |
 | `tests/` | Tests; no cooler needed |
 
 ### Working on the code
@@ -159,6 +185,18 @@ sudo ./install.sh                                    # apply the changes to /opt
 
 The editor started from this folder uses your real saved pages, and its switch controls the
 installed service.
+
+### Releases
+
+GitHub Actions runs the tests and builds both packages on every push to `main` and on pull
+requests. Pushing a version tag also publishes a GitHub release with the packages attached:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The tag must have the form `vMAJOR.MINOR.PATCH`; the package version comes from it.
 
 ## Credits and license
 

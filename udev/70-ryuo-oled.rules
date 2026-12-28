@@ -1,0 +1,3 @@
+# Let the logged-in user access the OLED of the first-generation ASUS ROG Ryuo.
+# The file name must sort before 73-seat-late.rules, which applies the uaccess tag.
+ACTION!="remove", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1887", TAG+="uaccess"

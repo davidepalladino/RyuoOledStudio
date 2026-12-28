@@ -1,0 +1,11 @@
+post_install() {
+  # Apply the access rule to a cooler that is already connected.
+  if [ -d /run/udev ]; then
+    udevadm control --reload || true
+    udevadm trigger --action=change --subsystem-match=hidraw || true
+  fi
+}
+
+post_upgrade() {
+  post_install
+}

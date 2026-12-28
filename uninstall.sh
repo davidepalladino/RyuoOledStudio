@@ -16,7 +16,10 @@ if [ -z "$DESTDIR" ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; the
 fi
 
 rm -f "$DESTDIR/usr/local/bin/ryuo-oled-studio" "$DESTDIR/etc/systemd/user/$UNIT" \
+    "$DESTDIR/etc/udev/rules.d/70-ryuo-oled.rules" \
     "$DESTDIR/usr/local/share/applications/io.github.ryuo_oled.Gui.desktop"
 rm -rf "$DESTDIR/opt/ryuo-oled-studio"
+
+[ -n "$DESTDIR" ] || udevadm control --reload
 
 echo "Removed. Saved pages are still in ~/.config/ryuo-oled."

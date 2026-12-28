@@ -262,7 +262,7 @@ class Window(Gtk.ApplicationWindow):
         except (OSError, subprocess.SubprocessError) as failure:
             error = str(failure)
         if error:
-            self.status.set_text(f"Service not changed: {error} (did you run install.sh?)")
+            self.status.set_text(f"Service not changed: {error} (is the program installed?)")
         else:
             self.status.set_text("Service started." if action == "enable" else
                                  "Service stopped: the last page may stay on the display.")
