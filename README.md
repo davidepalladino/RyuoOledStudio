@@ -1,126 +1,121 @@
-# ryuo-oled-linux
+# ryuo-oled-studio
 
-Experimental Linux text telemetry for the first-generation ASUS ROG Ryuo OLED
-(USB ID `0b05:1887`). It writes the cooler's volatile hardware-monitor display
-mode directly through `hidraw`; it does **not** upload images, alter firmware,
-or persist a new boot image.
+Choose which sensor values to show on the OLED of a first-generation ASUS ROG Ryuo
+(USB ID `0b05:1887`) on Linux, with a graphical editor and a background service that
+runs without root.
 
-The included dashboard rotates through CPU temperature, NVIDIA GPU
-temperature, power, estimated fan RPM, GPU utilization, and XMRig hashrate.
-Its defaults use five seconds per page and one-second samples, for a 30-second
-rotation.
+It shows text only: a label and a value per page. It does **not** upload images or
+animations, alter the firmware, or change the image stored in the cooler.
 
-> This is an independent, unofficial community project. ASUS and ROG are
-> trademarks of their respective owner. The project is not affiliated with or
-> endorsed by ASUS. Hardware support beyond the tested device is unknown.
+> This is an independent, unofficial project, not affiliated with or endorsed by ASUS.
+> ASUS and ROG are trademarks of their respective owner.
+
+## Features
+
+- Enable, reorder, add and remove pages
+- Set the label and duration (1 to 600 seconds) of each page
+- See live values and an approximate preview while editing
+- Apply changes without restarting the service
+
+## Available sensors
+
+| Source | Values |
+|---|---|
+| Kernel (`/sys/class/hwmon`) | every temperature and fan it exposes: CPU, NVMe, motherboard and others |
+| NVIDIA GPU (`nvidia-smi`) | temperature, power, fan %, usage, memory used, clock |
+| System (`/proc`) | CPU usage, RAM usage |
+| XMRig (`http://127.0.0.1:18088/2/summary`) | hashrate |
+
+The predefined CPU temperature page needs an Intel CPU (`coretemp`). On other CPUs, add the
+temperature from the sensor list. Unavailable sensors show `N/A`.
 
 ## Requirements
 
-- Linux with Python 3.11 or newer (standard library only)
-- first-generation ROG Ryuo reporting USB ID `0b05:1887`
-- read/write permission for its `/dev/hidrawN` node
-- `nvidia-smi` for the NVIDIA pages
-- Linux `coretemp` hwmon data for CPU temperature
-- optional XMRig HTTP API at `http://127.0.0.1:18088/2/summary`
+- Linux with systemd and Python 3.11 or newer
+- GTK 4.12 or newer and PyGObject (`gtk4` and `python-gobject` on Arch and Manjaro)
+- First-generation ROG Ryuo; check with `lsusb -d 0b05:1887`
+- Access to the device as a normal user, through a udev `uaccess` rule. The OpenRGB package
+  includes one for this cooler.
+- Optional: `nvidia-smi` and XMRig for their pages
 
-Missing sensor sources display `N/A`; they do not stop the rotation.
+## Install
 
-## Quick start
-
-Find the device (the script also discovers it automatically):
+From this folder, as your normal user:
 
 ```sh
-lsusb -d 0b05:1887
+./install-user.sh
 ```
 
-Preview one rotation without touching the display:
+This adds the menu entry and the user service, but starts nothing. Both run from this
+folder: if you move it, run the script again.
+
+## Use
+
+1. Open **Ryuo OLED** from the application menu, or run `python3 gui.py`.
+2. Choose the pages and press **Save and apply**.
+3. Turn on **Show on the display**.
+
+The service then starts at every login and stops at logout. The last page can stay visible
+after it stops; a full power cycle restores the cooler's own screen.
+
+If the root service of the original ryuo-oled-linux project is active, the editor shows a
+notice with a button to disable it: only one program should write to the display.
+
+## Troubleshooting
 
 ```sh
-python3 dashboard.py
+systemctl --user status ryuo-oled-user     # is the service running?
+journalctl --user -u ryuo-oled-user -f     # follow its log
+python3 daemon.py --dry-run --once         # one rotation, without touching the display
 ```
 
-Run one live rotation, then continuous operation:
+If the display is unplugged or not accessible, the service retries every 5 seconds.
 
-```sh
-sudo python3 dashboard.py --apply
-sudo python3 dashboard.py --apply --cycles 0
-```
-
-Test a single text screen first if preferred:
-
-```sh
-python3 text_test.py --label BRAINBOX --value 42 --unit '°C'
-sudo python3 text_test.py --apply --label BRAINBOX --value 42 --unit '°C'
-```
-
-The live commands intentionally require `--apply`. Dry-run is always the
-default. Use `--device /dev/hidrawN` if automatic discovery is ambiguous, and
-optionally pin a known unit with `--serial SERIAL`.
-
-## Run as a system service
-
-The optional installer copies only the three required project files into
-`/usr/local/lib/ryuo-oled-linux`, installs a hardened systemd unit, and creates
-`/etc/default/ryuo-oled`. It does not enable or start anything automatically:
-
-```sh
-sudo ./install-service.sh
-sudo systemctl enable --now ryuo-oled.service
-systemctl status ryuo-oled.service
-journalctl -u ryuo-oled.service
-```
-
-Additional dashboard arguments can be placed in `RYUO_OPTIONS` inside
-`/etc/default/ryuo-oled`. The service runs as root because access to `hidraw`
-is distribution-specific; it uses systemd hardening and writes only volatile
-display reports. A dedicated udev rule and unprivileged service account can be
-added later.
-
-To remove the service and its deployed copy:
-
-```sh
-sudo systemctl disable --now ryuo-oled.service
-sudo rm /etc/systemd/system/ryuo-oled.service /etc/default/ryuo-oled
-sudo rm -r /usr/local/lib/ryuo-oled-linux
-sudo systemctl daemon-reload
-```
-
-## Dashboard configuration
-
-Edit the `PAGES` tuple in `dashboard.py` to change order or timing. The fan
-page is explicitly an estimate because `nvidia-smi` normally exposes duty
-percentage, not tachometer RPM. Change `--gpu-max-rpm` from its default 4500
-if the actual maximum of your card is known.
-
-Useful options:
+## How it works
 
 ```text
---page-seconds 5
---sample-seconds 1
---xmrig-url http://127.0.0.1:18088/2/summary
---gpu-max-rpm 4500
---cycles 0
+gui.py --saves--> config.json --read by--> daemon.py --> ryuo_oled.py --> display
 ```
 
-## Safety and compatibility
+| File | Purpose |
+|---|---|
+| `gui.py` | Editor; never writes to the display |
+| `daemon.py` | Service that rotates the pages |
+| `sensors.py` | Finds and reads the sensors |
+| `config.py` | Validates and saves `~/.config/ryuo-oled/config.json` |
+| `ryuo_oled.py` | Display protocol and device check |
+| `systemd/`, `*.desktop` | Templates installed by `install-user.sh` |
 
-- Only the four confirmed volatile text reports are implemented.
-- The code checks USB vendor/product identity before opening the device.
-- Image-transfer, firmware-update, and persistent-default commands are absent.
-- Stop with Ctrl-C. A full power cycle restores the device's stored default
-  display if needed.
-- This has so far been hardware-tested on one ROG Ryuo I (`0b05:1887`, firmware
-  `AURO0-S452-0106`). Other models may use different protocols; do not bypass
-  the identity check.
+Run the tests, which need no cooler:
 
-See [PROTOCOL.md](PROTOCOL.md) for the interoperable wire format and
-[LEGAL.md](LEGAL.md) for publication boundaries. No ASUS binaries or assets
-are included or required.
+```sh
+PYTHONPATH=. python3 -m unittest discover -s tests
+```
 
-## Development disclosure
+## Safety
 
-This independent project was developed by Bernd Robertz with assistance from
-OpenAI Codex during protocol analysis, implementation, documentation, and
-testing. Bernd reviewed the resulting code and documentation and takes
-responsibility for publishing and maintaining the project. This disclosure
-does not imply endorsement by OpenAI or ASUS.
+- Only the four volatile text reports described in [PROTOCOL.md](PROTOCOL.md) are sent.
+- The USB ID is checked before opening the device. Do not bypass this check: other models
+  may use different protocols.
+
+## Remove
+
+```sh
+systemctl --user disable --now ryuo-oled-user.service
+rm ~/.config/systemd/user/ryuo-oled-user.service
+rm ~/.local/share/applications/io.github.ryuo_oled.Gui.desktop
+systemctl --user daemon-reload
+rm -r ~/.config/ryuo-oled   # your saved pages
+```
+
+## Credits and license
+
+The display protocol and `ryuo_oled.py` come from
+[ryuo-oled-linux](https://github.com/Eurobertics/ryuo-oled-linux) by Bernd Robertz, who
+developed it with assistance from OpenAI Codex.
+
+The graphical editor, the user service and the rest of ryuo-oled-studio were written with the
+help of Claude, by Anthropic.
+
+Released under the [MIT License](LICENSE). See [LEGAL.md](LEGAL.md) for the rules on protocol
+information; no ASUS binaries or assets are included.
