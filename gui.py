@@ -363,6 +363,7 @@ class Window(Gtk.ApplicationWindow):
 def activate(app: Gtk.Application) -> None:
     window = app.get_active_window()
     if window is None:
+        Gtk.Window.set_default_icon_name("io.github.ryuo_oled.Gui")
         provider = Gtk.CssProvider()
         provider.load_from_string(CSS)
         Gtk.StyleContext.add_provider_for_display(

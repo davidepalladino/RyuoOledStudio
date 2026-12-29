@@ -11,14 +11,18 @@ fi
 SOURCE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 APP=/opt/ryuo-oled-studio
 UNIT=ryuo-oled-user.service
+ICONS=/usr/local/share/icons/hicolor
 
 install -d -m 0755 "$DESTDIR$APP" "$DESTDIR/etc/systemd/user" "$DESTDIR/etc/udev/rules.d" \
-    "$DESTDIR/usr/local/share/applications" "$DESTDIR/usr/local/bin"
+    "$DESTDIR/usr/local/share/applications" "$DESTDIR/usr/local/bin" \
+    "$DESTDIR$ICONS/scalable/apps"
 install -m 0755 "$SOURCE/gui.py" "$SOURCE/daemon.py" "$DESTDIR$APP/"
 install -m 0644 "$SOURCE/config.py" "$SOURCE/sensors.py" "$SOURCE/ryuo_oled.py" \
     "$SOURCE/LICENSE" "$DESTDIR$APP/"
 install -m 0644 "$SOURCE/systemd/$UNIT" "$DESTDIR/etc/systemd/user/$UNIT"
 install -m 0644 "$SOURCE/io.github.ryuo_oled.Gui.desktop" "$DESTDIR/usr/local/share/applications/"
+install -m 0644 "$SOURCE/icons/io.github.ryuo_oled.Gui.svg" "$DESTDIR$ICONS/scalable/apps/"
+touch "$DESTDIR$ICONS"  # Makes desktops notice the new icon.
 install -m 0644 "$SOURCE/udev/70-ryuo-oled.rules" "$DESTDIR/etc/udev/rules.d/"
 ln -sfn "$APP/gui.py" "$DESTDIR/usr/local/bin/ryuo-oled-studio"
 

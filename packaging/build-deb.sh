@@ -20,7 +20,7 @@ Maintainer: davidepalladino <davidepalladino@users.noreply.github.com>
 Section: utils
 Priority: optional
 Homepage: https://github.com/davidepalladino/RyuoOledStudio
-Depends: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.12), udev, libpam-systemd, pkexec
+Depends: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.12), hicolor-icon-theme, udev, libpam-systemd, pkexec
 Description: Sensor pages for the OLED of the first-generation ASUS ROG Ryuo
  Graphical editor and user service that show temperatures and other sensor
  values on the cooler's display. Unofficial, not affiliated with ASUS.

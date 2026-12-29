@@ -17,7 +17,8 @@ fi
 
 rm -f "$DESTDIR/usr/local/bin/ryuo-oled-studio" "$DESTDIR/etc/systemd/user/$UNIT" \
     "$DESTDIR/etc/udev/rules.d/70-ryuo-oled.rules" \
-    "$DESTDIR/usr/local/share/applications/io.github.ryuo_oled.Gui.desktop"
+    "$DESTDIR/usr/local/share/applications/io.github.ryuo_oled.Gui.desktop" \
+    "$DESTDIR/usr/local/share/icons/hicolor/scalable/apps/io.github.ryuo_oled.Gui.svg"
 rm -rf "$DESTDIR/opt/ryuo-oled-studio"
 
 [ -n "$DESTDIR" ] || udevadm control --reload

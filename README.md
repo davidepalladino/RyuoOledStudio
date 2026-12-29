@@ -72,8 +72,8 @@ sudo pacman -U ryuo-oled-studio-*-any.pkg.tar.zst
 
 ### From source
 
-Install the requirements (`gtk4 python-gobject python-cairo` on Arch, or
-`gir1.2-gtk-4.0 python3-gi python3-gi-cairo` on Debian), then from this folder:
+Install the requirements (`gtk4 hicolor-icon-theme python-gobject python-cairo` on Arch, or
+`gir1.2-gtk-4.0 hicolor-icon-theme python3-gi python3-gi-cairo` on Debian), then from this folder:
 
 ```sh
 sudo ./install.sh
@@ -168,6 +168,7 @@ When something fails:
 | `config.py` | Validates, loads and saves the pages |
 | `ryuo_oled.py` | Display protocol and device check |
 | `systemd/`, `*.desktop` | User service and menu entry |
+| `icons/` | Application icon, original artwork |
 | `udev/` | Rule that gives the logged-in user access to the display |
 | `install.sh`, `uninstall.sh` | Install to and remove from `/opt` |
 | `packaging/` | Debian and Arch packages |
