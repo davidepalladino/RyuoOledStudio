@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <title>Ryuo OLED</title>
+  <title>Ryuo OLED Studio</title>
   <defs>
     <linearGradient id="ring" x1="16" y1="24" x2="112" y2="120" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#4ff0d0"/>

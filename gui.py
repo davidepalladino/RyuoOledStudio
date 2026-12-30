@@ -32,7 +32,8 @@ def systemctl_user(*arguments: str) -> subprocess.CompletedProcess:
 
 class Window(Gtk.ApplicationWindow):
     def __init__(self, app: Gtk.Application) -> None:
-        super().__init__(application=app, title="Ryuo OLED", default_width=1080, default_height=600)
+        super().__init__(application=app, title="Ryuo OLED Studio",
+                         default_width=1080, default_height=600)
         self.sensors = sensors.discover()
         self.by_id = {sensor.id: sensor for sensor in self.sensors}
         self.values: dict[str, str | None] = {}

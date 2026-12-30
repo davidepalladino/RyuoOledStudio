@@ -84,7 +84,7 @@ a package, run `sudo ./uninstall.sh`: files from this method take priority over 
 
 ## Use
 
-1. Open **Ryuo OLED** from the application menu, or run `ryuo-oled-studio`.
+1. Open **Ryuo OLED Studio** from the application menu, or run `ryuo-oled-studio`.
 2. Choose the pages and press **Save and apply**.
 3. Turn on **Show on the display**.
 

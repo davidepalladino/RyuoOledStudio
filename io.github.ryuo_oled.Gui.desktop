@@ -1,7 +1,7 @@
 #!/usr/bin/env xdg-open
 [Desktop Entry]
 Type=Application
-Name=Ryuo OLED
+Name=Ryuo OLED Studio
 Comment=Choose what to show on the ROG Ryuo display
 Exec=/usr/bin/python3 /opt/ryuo-oled-studio/gui.py
 Icon=io.github.ryuo_oled.Gui

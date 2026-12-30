@@ -39,4 +39,4 @@ if [ -z "$DESTDIR" ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; the
         echo "Log out and back in to load the new version." >&2
 fi
 
-echo "Installed in $APP. Open 'Ryuo OLED' from the application menu."
+echo "Installed in $APP. Open 'Ryuo OLED Studio' from the application menu."
